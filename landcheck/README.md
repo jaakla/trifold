@@ -10,12 +10,13 @@ with a confidence value for every answer. Works with Python and JavaScript.
 classify sample or your own points (CSV / GeoJSON) on a map and watch the
 measured lookup rate; the page embeds the real JS library and dataset.
 
-Install: `pip install landcheck` / `npm install landcheck` (or use straight
-from a repo checkout, as below).
+Install from [PyPI](https://pypi.org/project/landcheck/) with `pip install landcheck`
+or [npm](https://www.npmjs.com/package/landcheck) with `npm install landcheck`.
+Both packages bundle the core dataset; no repository checkout is needed for
+point lookups. Optional Python batch lookups use `pip install 'landcheck[batch]'`.
 
 ```python
-from landcheck import LandCheck   # installed; from a checkout, first:
-                                  # import sys; sys.path.insert(0, "landcheck/python")
+from landcheck import LandCheck
 
 lc = LandCheck()
 lc.is_land(24.7536, 59.4370)          # True   (lon, lat — Tallinn)
@@ -25,7 +26,7 @@ lc.check(-0.1276, 51.5072)
 ```
 
 ```js
-import { LandCheck } from "./landcheck/js/landcheck.mjs";
+import { LandCheck } from "landcheck";
 const lc = await LandCheck.fromFile();          // NodeJs takes bundled data directly
 // OR:
 const lc = await LandCheck.fromUrl("/data/landsea_L10.tfls"); // browser needs to load data file online
@@ -33,6 +34,21 @@ lc.isLand(24.7536, 59.437);           // true
 lc.check(-0.1276, 51.5072);
 // { land: true, kind: 'land', confidence: 1, landFraction: 1,
 //   cell: 'TFA95BM', refined: false }
+```
+
+**Axis order is `(lon, lat)`** (WGS84 degrees, `OGC:CRS84`) everywhere,
+including batch (`lons, lats`) and polyline vertices. Many web-map APIs use
+`(lat, lon)`; swapped values are often still valid coordinates, so they return
+a plausible wrong answer instead of an error. Naming the axes avoids this
+(the JavaScript object form needs a release newer than 0.1.1):
+
+```python
+lc.check(lon=24.7536, lat=59.4370)
+```
+
+```js
+lc.check({ lon: 24.7536, lat: 59.437 });     // { lng, lat } also works
+lc.isLand({ lng: 24.7536, lat: 59.437 });
 ```
 
 ## How it works
@@ -65,6 +81,12 @@ credit 0.997).
 Caveats inherited from the source data: Natural Earth 1:50m treats **lakes as land and omits islets** below its resolution; `coast` cells flag exactly where such risk is concentrated.
 
 ## Polyline queries
+
+Version 0.1.1 includes the route API. Install `npm install landcheck@^0.1.1`
+for JavaScript or `pip install 'landcheck[batch]>=0.1.1'` for Python.
+The Python `batch` extra supplies NumPy and `t3grid>=0.1.1`, including
+`sample_polyline`; scalar point lookups remain dependency-free.
+Use the same imports as above after installing.
 
 To measure how much of a *line* runs over land vs. sea (a route, a flight
 path, a cable), use `check_polyline`. It samples the line at uniform
@@ -200,4 +222,4 @@ serve an L8 (~30 KB) or L12 (~3 MB) variant.
   like TFLR does for coastlines; same lookup path, same confidence model.
 * Level-12 (~1.8 km trifolds) variant for higher-precision use.
 * ~~Published packages~~ — packaged as `pip install landcheck` and
-  `npm install landcheck` (0.1.0); the core SDK is `pip/npm install t3grid`.
+  `npm install landcheck`; the core SDK is `pip/npm install t3grid`.

@@ -114,3 +114,16 @@ test("fixture parity with Python", () => {
     assert.equal(frac, p.land_fraction, p.name);
   }
 });
+
+test("named coordinates match positional", () => {
+  const lon = 24.7536, lat = 59.437;
+  for (const point of [{ lon, lat }, { lng: lon, lat }]) {
+    assert.deepEqual(lc.check(point), lc.check(lon, lat));
+    assert.equal(lc.isLand(point), lc.isLand(lon, lat));
+  }
+  for (const bad of [{ lon }, { lat }, [lon, lat], { lon: "24", lat }]) {
+    assert.throws(() => lc.check(bad), TypeError);
+    assert.throws(() => lc.isLand(bad), TypeError);
+  }
+  assert.throws(() => lc.check({ lon: 181, lat: 0 }), RangeError);
+});

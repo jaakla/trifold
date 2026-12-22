@@ -126,7 +126,7 @@
   <div class="twocol">
     <div>
       <h3>JavaScript (browser or Node)</h3>
-      <p>From a checkout of this repository:</p><pre><code>npm install ./landcheck</code></pre>
+      <p>Install from <a href="https://www.npmjs.com/package/landcheck">npm</a>; the core dataset is bundled:</p><pre><code>npm install landcheck</code></pre>
       <pre><code>import { LandCheck } from "landcheck";
 
 // Node: bundled file · browser: fetch the 182 KB dataset
@@ -137,15 +137,11 @@ const lc = await LandCheck.fromFile();              // Node
 lc.isLand(24.7536, 59.437);   // true  (lon, lat)
 lc.check(-0.1276, 51.5072);
 // { land: true, kind: 'land', confidence: 1,
-//   landFraction: 1, cell: 'TFA95BM', refined: false }
-
-// a whole route: land/sea segments with distances
-lc.checkPolyline([[24.75,59.44],[18.07,59.33]]).segments;
-// [{land:true,kind:'land',...,distanceKm,fraction}, ...]</code></pre>
+//   landFraction: 1, cell: 'TFA95BM', refined: false }</code></pre>
     </div>
     <div>
       <h3>Python (stdlib only)</h3>
-      <p>From a checkout of this repository:</p><pre><code>pip install ./landcheck</code></pre>
+      <p>Install from <a href="https://pypi.org/project/landcheck/">PyPI</a>; the core dataset is bundled:</p><pre><code>pip install landcheck</code></pre>
       <pre><code>from landcheck import LandCheck
 
 lc = LandCheck()                       # bundled data
@@ -154,14 +150,30 @@ lc.check(-0.1276, 51.5072)
 # LandResult(land=True, kind='land', confidence=1.0,
 #   land_fraction=1.0, cell='TFA95BM', refined=False)
 
-# vectorised: ~2.8 µs/point with numpy
+# Optional vectorised lookups: first pip install 'landcheck[batch]'
 lons, lats = [24.7536, -0.1276], [59.4370, 51.5072]
-lc.is_land_batch(lons, lats)
-
-# a whole route: land/sea segments with distances
-lc.check_polyline([(24.75, 59.44), (18.07, 59.33)]).segments</code></pre>
+lc.is_land_batch(lons, lats)</code></pre>
     </div>
   </div>
+  <p><strong>Axis order is <code>(lon, lat)</code></strong> (WGS84, <code>OGC:CRS84</code>) in every
+  method, including batch and route calls. Swapped values often return a plausible wrong answer
+  instead of an error; in Python, <code>lc.check(lon=24.7536, lat=59.4370)</code> makes the order explicit.</p>
+  <h3>Routes (0.1.1+)</h3>
+  <p>Install <code>npm install landcheck@^0.1.1</code> or
+  <code>pip install 'landcheck[batch]&gt;=0.1.1'</code>,
+  then use the same imports and constructors as above:</p>
+  <p>The Python <code>batch</code> extra supplies NumPy and
+  <code>t3grid&gt;=0.1.1</code>, including the route sampler.</p>
+  <div class="twocol">
+    <pre><code>// JavaScript: land/sea segments with distances
+lc.checkPolyline([[24.75,59.44],[18.07,59.33]]).segments;
+// [{land:true,kind:'land',...,distanceKm,fraction}, ...]</code></pre>
+    <pre><code># Python: land/sea segments with distances
+lc.check_polyline([(24.75, 59.44), (18.07, 59.33)]).segments</code></pre>
+  </div>
+  <p>Browser use requires serving the JavaScript module and the core dataset,
+  then calling <code>LandCheck.fromUrl()</code>. The optional coastal refinement
+  file is a separate download; it is not bundled in the registry packages.</p>
   <h3>What the answer means</h3>
   <table>
     <tr><th>kind</th><th>meaning</th><th><code>land</code></th><th><code>confidence</code></th></tr>
@@ -178,7 +190,7 @@ lc.check_polyline([(24.75, 59.44), (18.07, 59.33)]).segments</code></pre>
   confidence.
   With the OSM refinement loaded, coastal answers reach 99.95%.</p>
   <h3>Command line</h3>
-  <pre><code>$ python landcheck/python/landcheck.py 24.7536 59.4370
+  <pre><code>$ landcheck 24.7536 59.4370
 LAND  kind=land  confidence=1.000  land_fraction=1.0  cell=TFAVKGR  refined=False</code></pre>
 </section>
 
@@ -204,8 +216,8 @@ LAND  kind=land  confidence=1.000  land_fraction=1.0  cell=TFAVKGR  refined=Fals
   <p style="margin-top:14px">Full documentation, build scripts (<code>build.py</code>,
   <code>refine_build.py</code>) and the cross-language test suite live in
   <a href="__GH__/tree/main/landcheck" target="_blank"><code>landcheck/</code> on GitHub</a>.
-  Roadmap: country detection with the same run-length + clipped-border approach, an L12
-  variant, published pip/npm packages.</p>
+  Point-lookup packages are available on PyPI and npm. Country detection is available
+  through <a href="countrycheck.html">countrycheck</a>; an L12 variant remains on the roadmap.</p>
 </section>
 
 <section id="benchmark">

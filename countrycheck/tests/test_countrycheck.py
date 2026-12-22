@@ -48,6 +48,13 @@ def test_known_points(cc):
     assert cc.iso2(20.9, 42.6) is None             # no ISO code
 
 
+def test_missing_iso2_is_none(cc):
+    kosovo = cc.check(lon=20.9, lat=42.6)
+    assert kosovo.country == "XKO" and kosovo.iso2 is None
+    non_iso = {c["code"] for c in cc.countries if not c["iso2"]}
+    assert non_iso == {"XAD", "XCA", "XCL", "XKO", "XNC", "XPI", "XSP"}
+
+
 def test_result_semantics(cc):
     none = cc.check(-30.0, 30.0)
     assert none == CountryResult(None, None, None, "none", 1.0, 0.0, None)
@@ -204,3 +211,20 @@ def test_refinement_changes_border_answer():
         assert rr.refined
         flipped += rr.country != rb.country
     assert flipped > 0  # refinement must actually correct some calls
+
+
+@pytest.mark.parametrize("missing", ["numpy", "trifold.api"])
+def test_missing_batch_extra_is_actionable(cc, monkeypatch, missing):
+    monkeypatch.setitem(sys.modules, missing, None)  # makes the import fail
+    with pytest.raises(ImportError, match=r"pip install 'countrycheck\[batch\]'"):
+        cc.country_batch([24.7536], [59.4370])
+    if missing == "trifold.api":
+        with pytest.raises(ImportError, match=r"pip install 'countrycheck\[batch\]'"):
+            cc.country_polyline([(24.7536, 59.4370), (24.94, 60.17)])
+
+
+def test_caspian_sea_is_water(cc):
+    r = cc.check(lon=51.0, lat=42.0)
+    assert (r.country, r.iso2, r.kind, r.confidence) == ("XCA", None, "water", 1.0)
+    segments = cc.country_polyline([(51.0, 41.5), (51.0, 42.0)])
+    assert [(s.country, s.kind) for s in segments] == [("XCA", "water")]

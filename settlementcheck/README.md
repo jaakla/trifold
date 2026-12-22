@@ -7,6 +7,11 @@ classification as a **4.58 MB class-only Trifold T3 dataset**. Boundary
 details are optional and loaded by face on demand; they are not bundled in
 the Python/npm core packages. The core plus every detail shard is 23.31 MB.
 
+Install from [PyPI](https://pypi.org/project/settlementcheck/) with
+`pip install settlementcheck` or [npm](https://www.npmjs.com/package/settlementcheck)
+with `npm install settlementcheck` (0.1.0 on both registries, verified 2026-10-22).
+Both packages bundle the core dataset; no repository checkout is needed.
+
 ```python
 from settlementcheck import SettlementCheck
 
@@ -29,6 +34,17 @@ source release, year, projected-estimate marker, and 1 km source resolution.
 `is_urban()`/`isUrban()` means any code 21, 22, 23, or 30—not only an urban
 centre. Level 1 classifies water in its residual “rural grid cell” domain;
 always inspect `surface` when land/water matters.
+
+## Publication status
+
+Version 0.1.0 is published on both PyPI and npm. PyPI supplies a wheel and
+source distribution; npm's `latest` tag points to the usable 0.1.0 package.
+Fresh registry installs pass class lookups using the bundled core dataset.
+The provenance manifest and data attribution notice are also included.
+
+Optional boundary shards remain a separate download. The binary format is
+still documented as WIP v1 below. For future releases, bump the version in
+both package manifests before building and publishing new artifacts.
 
 ## Optional, lazy boundary details
 

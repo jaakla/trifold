@@ -22,6 +22,13 @@ kind='coast'  mixed cell; the bundled land fraction of the cell is used:
 With optional OSM refinement loaded, cells crossed by either source's
 coastline are decided by a clipped OSM polygon before the Natural Earth base
 classification is accepted.
+
+Axis order
+----------
+Every method takes longitude first: ``(lon, lat)`` in WGS84 degrees
+(OGC:CRS84), not the ``(lat, lon)`` order used by many web-map APIs. Swapped
+values are often still valid coordinates and cannot be detected, so prefer
+keyword arguments: ``lc.check(lon=24.75, lat=59.44)``.
 """
 from __future__ import annotations
 
@@ -69,6 +76,13 @@ def _index_to_compact(index: int, level: int) -> str:
     for shift in range(bits + pad - 5, -1, -5):
         chars.append(_B32[(path >> shift) & 0x1F])
     return "T" + _B32[face] + _B32[level] + "".join(chars)
+
+def _batch_extra_error(feature: str) -> ImportError:
+    return ImportError(
+        f"{feature} needs the optional 'batch' dependencies (numpy and "
+        "t3grid>=0.1.1, which provides the 'trifold' module). "
+        "Install them with: pip install 'landcheck[batch]'")
+
 
 _MAGIC = b"TFLS"
 
@@ -286,13 +300,18 @@ class LandCheck:
         return True if fraction is None else fraction >= 0.5
 
     def is_land_batch(self, lons, lats):
-        """Vectorised lookup for many points (requires numpy + trifold).
+        """Vectorised lookup for many points, longitudes first.
+
+        Requires the ``batch`` extra: ``pip install 'landcheck[batch]'``.
 
         Returns a boolean numpy array; orders of magnitude faster than a
         Python loop for large inputs.
         """
-        import numpy as np
-        from trifold.api import locate_address_batch
+        try:
+            import numpy as np
+            from trifold.api import locate_address_batch
+        except ImportError as exc:
+            raise _batch_extra_error("is_land_batch") from exc
 
         addrs = locate_address_batch(lons, lats, self.level)
         index = (addrs >> np.uint64(59 - 2 * self.level)).astype(np.int64)
@@ -370,7 +389,7 @@ class LandCheck:
         Parameters
         ----------
         coords : list of (lon, lat)
-            Polyline vertices in WGS84 degrees.
+            Polyline vertices in WGS84 degrees, longitude first.
         step_km : float
             Sample spacing (default 3.5 km).
         mode : str
@@ -381,7 +400,10 @@ class LandCheck:
         PolylineLandResult
             Segments ordered along the line.
         """
-        from trifold.api import sample_polyline
+        try:
+            from trifold.api import sample_polyline
+        except ImportError as exc:
+            raise _batch_extra_error("polyline lookup") from exc
 
         samples, cumulative_km, _segment_ids = sample_polyline(
             list(coords), step_km=step_km, mode=mode)

@@ -123,3 +123,29 @@ test("fixture parity with Python", () => {
     assert.equal(share, p.share, p.name);
   }
 });
+
+test("named coordinates match positional", () => {
+  const lon = 24.7536, lat = 59.437;
+  for (const point of [{ lon, lat }, { lng: lon, lat }]) {
+    assert.deepEqual(cc.check(point), cc.check(lon, lat));
+    assert.equal(cc.country(point), cc.country(lon, lat));
+  }
+  for (const bad of [{ lon }, { lat }, [lon, lat], { lon: "24", lat }]) {
+    assert.throws(() => cc.check(bad), TypeError);
+    assert.throws(() => cc.country(bad), TypeError);
+  }
+  assert.throws(() => cc.check({ lon: 181, lat: 0 }), RangeError);
+});
+
+test("missing iso2 is null", () => {
+  const kosovo = cc.check(20.9, 42.6);
+  assert.equal(kosovo.country, "XKO");
+  assert.equal(kosovo.iso2, null);
+});
+
+test("Caspian Sea is water", () => {
+  const r = cc.check(51, 42);
+  assert.deepEqual([r.country, r.iso2, r.kind, r.confidence], ["XCA", null, "water", 1]);
+  const segments = cc.countryPolyline([[51, 41.5], [51, 42]]);
+  assert.deepEqual(segments.map((s) => [s.country, s.kind]), [["XCA", "water"]]);
+});

@@ -9,12 +9,13 @@ Country polygons are extended with coastal waters, so points slightly
 offshore still resolve to the nearest coastal country; open ocean returns
 "no country".
 
-Install: `pip install countrycheck` / `npm install countrycheck` (or use
-straight from a repo checkout, as below).
+Install from [PyPI](https://pypi.org/project/countrycheck/) with `pip install countrycheck`
+or [npm](https://www.npmjs.com/package/countrycheck) with `npm install countrycheck`.
+Both packages bundle the core dataset; no repository checkout is needed for
+point lookups. Optional Python batch lookups use `pip install 'countrycheck[batch]'`.
 
 ```python
-from countrycheck import CountryCheck   # installed; from a checkout, first:
-                                        # import sys; sys.path.insert(0, "countrycheck/python")
+from countrycheck import CountryCheck
 
 cc = CountryCheck()
 cc.country(24.7536, 59.4370)          # 'EST'   (lon, lat — Tallinn)
@@ -24,7 +25,7 @@ cc.check(-0.1276, 51.5072)
 ```
 
 ```js
-import { CountryCheck } from "./countrycheck/js/countrycheck.mjs";
+import { CountryCheck } from "countrycheck";
 const cc = await CountryCheck.fromFile();          // NodeJs takes bundled data directly
 // OR:
 const cc = await CountryCheck.fromUrl("/data/countries_L10.tfcs"); // browser needs to load data file online
@@ -32,6 +33,21 @@ cc.country(24.7536, 59.437);          // 'EST'
 cc.check(-0.1276, 51.5072);
 // { country: 'GBR', iso2: 'GB', name: 'United Kingdom', kind: 'country',
 //   confidence: 1, share: 1, cell: 'TFA95BM', refined: false }
+```
+
+**Axis order is `(lon, lat)`** (WGS84 degrees, `OGC:CRS84`) everywhere,
+including batch (`lons, lats`) and polyline vertices. Many web-map APIs use
+`(lat, lon)`; swapped values are often still valid coordinates, so they return
+a plausible wrong answer instead of an error. Naming the axes avoids this
+(the JavaScript object form needs a release newer than 0.1.1):
+
+```python
+cc.check(lon=24.7536, lat=59.4370)
+```
+
+```js
+cc.check({ lon: 24.7536, lat: 59.437 });     // { lng, lat } also works
+cc.country({ lng: 24.7536, lat: 59.437 });
 ```
 
 ## How it works
@@ -61,6 +77,7 @@ dependencies), then binary-search the runs.
 | answer kind | meaning | `country` | `confidence` |
 |---|---|---|---|
 | `country` | cell wholly inside one country | that country | 1.0 |
+| `water` | cell wholly inside the Caspian Sea | `XCA` | 1.0 |
 | `none` | cell absent from dataset (international waters) | `None` | 1.0 |
 | `border` | mixed cell | best call (may be `None`) | call's area share |
 | `border` + `refined` | decided by exact polygon test | exact | 0.99 |
@@ -90,7 +107,35 @@ encode (e.g. Crimea, Western Sahara, the Korean DMZ); lakes belong to
 their surrounding country except the Caspian Sea, which is its own `XCA`
 entry.
 
+### Codes outside ISO 3166-1
+
+`country` is the GADM `gid_0` code. It equals ISO 3166-1 alpha-3 except for
+seven GADM `X*` codes, which have no ISO entry. For these `iso2` is `None`
+(`null` in JavaScript; an empty string up to 0.1.1), so handle them before joining on ISO codes:
+
+| code | name |
+|---|---|
+| `XAD` | Akrotiri and Dhekelia |
+| `XCA` | Caspian Sea (a water body: `kind='water'`; `'country'` up to 0.1.1) |
+| `XCL` | Clipperton Island |
+| `XKO` | Kosovo (often written `XK` / `XKX` elsewhere; both user-assigned) |
+| `XNC` | Northern Cyprus |
+| `XPI` | Paracel Islands |
+| `XSP` | Spratly Islands |
+
+`country()` and `country_batch()` still return `XCA` for the Caspian Sea, and
+its mixed edge cells are `border`, as for any other entry.
+
+`iso2` is also `None` where there is no country; check `country` to tell the
+two apart. The raw `countries` table keeps the dataset's empty string.
+
 ## Polyline queries
+
+Version 0.1.1 includes the route API. Install `npm install countrycheck@^0.1.1`
+for JavaScript or `pip install 'countrycheck[batch]>=0.1.1'` for Python.
+The Python `batch` extra supplies NumPy and `t3grid>=0.1.1`, including
+`sample_polyline`; scalar point lookups remain dependency-free.
+Use the same imports as above after installing.
 
 To find which countries a *line* crosses (a route, a flight path, a border
 trace), use `check_polyline`. It samples the line at uniform great-circle

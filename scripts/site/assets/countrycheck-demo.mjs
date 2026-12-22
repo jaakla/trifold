@@ -74,12 +74,12 @@ function show(pts,label){
   lastPts=pts;lastLabel=label;
   label=escapeHTML(label);
   const {results,ms,base}=classify(pts);
-  let nCountry=0,nBorder=0,nNone=0,nFlipped=0;
+  let nCountry=0,nBorder=0,nNone=0,nWater=0,nFlipped=0;
   const seen=new Set();
   const features=new Array(Math.min(pts.length,5000));
   for(let i=0;i<pts.length;i++){
     const r=results[i];
-    if(r.kind==='none')nNone++;else if(r.kind==='border')nBorder++;else nCountry++;
+    if(r.kind==='none')nNone++;else if(r.kind==='border')nBorder++;else if(r.kind==='water')nWater++;else nCountry++;
     if(r.country)seen.add(r.country);
     const flipped=base!=null&&base[i]!==r.country;
     if(flipped)nFlipped++;
@@ -102,6 +102,7 @@ function show(pts,label){
     `${refineOn?' · <b>refinement on</b>':''}<br>`+
     `answers: <b>${nCountry.toLocaleString()}</b> interior-country · `+
     `<b>${nBorder.toLocaleString()}</b> border · `+
+    (nWater?`<b>${nWater.toLocaleString()}</b> Caspian Sea · `:'')+
     `<b>${nNone.toLocaleString()}</b> no country<br>`+
     `<b>${seen.size.toLocaleString()}</b> distinct countries hit`+
     `${refineOn?`<br><span style="color:#c2185b">◉</span> <b>${nFlipped.toLocaleString()}</b> `+

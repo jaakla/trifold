@@ -17,6 +17,7 @@ resolve to the nearest coastal country.
 Answer semantics
 ----------------
 kind='country'  cell is wholly inside one country  -> that country, confidence 1.0
+kind='water'    cell is wholly inside the Caspian Sea -> 'XCA', confidence 1.0
 kind='none'     cell absent from the dataset       -> no country,   confidence 1.0
                 (international waters)
 kind='border'   mixed cell (country/country or country/water edge); the
@@ -24,6 +25,13 @@ kind='border'   mixed cell (country/country or country/water edge); the
 
 With the optional border refinement loaded, border cells are decided by a
 point-in-polygon test against the exact clipped country polygons.
+
+Axis order
+----------
+Every method takes longitude first: ``(lon, lat)`` in WGS84 degrees
+(OGC:CRS84), not the ``(lat, lon)`` order used by many web-map APIs. Swapped
+values are often still valid coordinates and cannot be detected, so prefer
+keyword arguments: ``cc.check(lon=24.75, lat=59.44)``.
 """
 from __future__ import annotations
 
@@ -72,6 +80,13 @@ def _index_to_compact(index: int, level: int) -> str:
         chars.append(_B32[(path >> shift) & 0x1F])
     return "T" + _B32[face] + _B32[level] + "".join(chars)
 
+def _batch_extra_error(feature: str) -> ImportError:
+    return ImportError(
+        f"{feature} needs the optional 'batch' dependencies (numpy and "
+        "t3grid>=0.1.1, which provides the 'trifold' module). "
+        "Install them with: pip install 'countrycheck[batch]'")
+
+
 _MAGIC = b"TFCS"
 
 def _find_default_data() -> Path:
@@ -85,17 +100,20 @@ def _find_default_data() -> Path:
 _DEFAULT_DATA = _find_default_data()
 
 _KIND_COUNTRY = "country"
+_KIND_WATER = "water"
 _KIND_BORDER = "border"
 _KIND_NONE = "none"
+
+_WATER_CODES = frozenset({"XCA"})  # table entries that are water bodies
 
 
 @dataclass(frozen=True)
 class CountryResult:
     """One lookup answer."""
     country: str | None         #: country code (gid_0, e.g. 'EST'), None = no country
-    iso2: str | None            #: ISO 3166-1 alpha-2 ('' for X-coded territories)
+    iso2: str | None            #: ISO 3166-1 alpha-2, None if there is none (X* codes)
     name: str | None            #: English name
-    kind: str                   #: 'country' | 'border' | 'none'
+    kind: str                   #: 'country' | 'water' | 'border' | 'none'
     confidence: float           #: probability the ``country`` call is right
     share: float | None         #: bundled area share of the call in this cell
     cell: str | None            #: compact Trifold address, None for open water
@@ -277,7 +295,7 @@ class CountryCheck:
         if cid is None:
             return None, None, None
         c = self.countries[cid]
-        return c["code"], c["iso2"], c["name"]
+        return c["code"], c["iso2"] or None, c["name"]
 
     # ------------------------------------------------------------- lookups
     def check(self, lon: float, lat: float) -> CountryResult:
@@ -304,7 +322,8 @@ class CountryCheck:
         cell = _index_to_compact(index, self.level)
         if not self._border[run]:
             code, iso2, name = self._result_fields(self._run_cid[run])
-            return CountryResult(code, iso2, name, _KIND_COUNTRY, 1.0, 1.0, cell)
+            kind = _KIND_WATER if code in _WATER_CODES else _KIND_COUNTRY
+            return CountryResult(code, iso2, name, kind, 1.0, 1.0, cell)
         call = self._calls[self._border_before[run] + (index - self._starts[run])]
         share = self._share_at(run, index)
         cid = None if call == 0 else call - 1
@@ -328,13 +347,18 @@ class CountryCheck:
         return None if call == 0 else self.countries[call - 1]["code"]
 
     def country_batch(self, lons, lats):
-        """Vectorised lookup for many points (requires numpy + trifold).
+        """Vectorised lookup for many points, longitudes first.
+
+        Requires the ``batch`` extra: ``pip install 'countrycheck[batch]'``.
 
         Returns a list of country codes (None for no country); orders of
         magnitude faster than a Python loop for large inputs.
         """
-        import numpy as np
-        from trifold.api import locate_address_batch
+        try:
+            import numpy as np
+            from trifold.api import locate_address_batch
+        except ImportError as exc:
+            raise _batch_extra_error("country_batch") from exc
 
         addrs = locate_address_batch(lons, lats, self.level)
         index = (addrs >> np.uint64(59 - 2 * self.level)).astype(np.int64)
@@ -418,7 +442,7 @@ class CountryCheck:
         Parameters
         ----------
         coords : list of (lon, lat)
-            Polyline vertices in WGS84 degrees.
+            Polyline vertices in WGS84 degrees, longitude first.
         step_km : float
             Sample spacing (default 3.5 km).
         mode : str
@@ -429,7 +453,10 @@ class CountryCheck:
         PolylineCountryResult
             Segments ordered along the line.
         """
-        from trifold.api import sample_polyline
+        try:
+            from trifold.api import sample_polyline
+        except ImportError as exc:
+            raise _batch_extra_error("polyline lookup") from exc
 
         samples, cumulative_km, _segment_ids = sample_polyline(
             list(coords), step_km=step_km, mode=mode)
@@ -485,9 +512,9 @@ class PolylineCountrySegment:
     """One contiguous segment of a polyline classified to a single country."""
 
     country: str | None   #: country code (gid_0), None = no country
-    iso2: str | None      #: ISO 3166-1 alpha-2
+    iso2: str | None      #: ISO 3166-1 alpha-2, None if there is none
     name: str | None      #: English name
-    kind: str             #: 'country' | 'border' | 'none'
+    kind: str             #: 'country' | 'water' | 'border' | 'none'
     confidence: float     #: mean point confidence across the segment
     distance_km: float    #: length of this segment in km along the line
     fraction: float = 0.0  #: segment distance / total polyline distance
