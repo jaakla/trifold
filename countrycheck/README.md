@@ -39,7 +39,7 @@ cc.check(-0.1276, 51.5072);
 including batch (`lons, lats`) and polyline vertices. Many web-map APIs use
 `(lat, lon)`; swapped values are often still valid coordinates, so they return
 a plausible wrong answer instead of an error. Naming the axes avoids this
-(the JavaScript object form needs a release newer than 0.1.1):
+(the JavaScript object form needs countrycheck 0.2.0 or later):
 
 ```python
 cc.check(lon=24.7536, lat=59.4370)
@@ -111,12 +111,12 @@ entry.
 
 `country` is the GADM `gid_0` code. It equals ISO 3166-1 alpha-3 except for
 seven GADM `X*` codes, which have no ISO entry. For these `iso2` is `None`
-(`null` in JavaScript; an empty string up to 0.1.1), so handle them before joining on ISO codes:
+(`null` in JavaScript; an empty string before 0.2.0), so handle them before joining on ISO codes:
 
 | code | name |
 |---|---|
 | `XAD` | Akrotiri and Dhekelia |
-| `XCA` | Caspian Sea (a water body: `kind='water'`; `'country'` up to 0.1.1) |
+| `XCA` | Caspian Sea (a water body: `kind='water'`; `'country'` before 0.2.0) |
 | `XCL` | Clipperton Island |
 | `XKO` | Kosovo (often written `XK` / `XKX` elsewhere; both user-assigned) |
 | `XNC` | Northern Cyprus |
@@ -131,8 +131,8 @@ two apart. The raw `countries` table keeps the dataset's empty string.
 
 ## Polyline queries
 
-Version 0.1.1 includes the route API. Install `npm install countrycheck@^0.1.1`
-for JavaScript or `pip install 'countrycheck[batch]>=0.1.1'` for Python.
+The route API is available since 0.1.1. Install `npm install countrycheck@^0.2.0`
+for JavaScript or `pip install 'countrycheck[batch]>=0.2.0'` for Python.
 The Python `batch` extra supplies NumPy and `t3grid>=0.1.1`, including
 `sample_polyline`; scalar point lookups remain dependency-free.
 Use the same imports as above after installing.
@@ -303,5 +303,5 @@ Custom data format is used to ensure compactness.
 
 countrycheck is published on both registries: `pip install countrycheck` and
 `npm install countrycheck` (the core SDK is `t3grid`). When cutting a release,
-bump the version in both `pyproject.toml` and `package.json`, rebuild
+update `CHANGELOG.md`, bump the version in both `pyproject.toml` and `package.json`, rebuild
 (`uv build`), then `uv publish` and `npm publish --access public`.

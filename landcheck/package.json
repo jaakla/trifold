@@ -1,6 +1,6 @@
 {
   "name": "landcheck",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Offline land/sea point lookup: 182 KB global dataset, microsecond answers with confidence, built on the Trifold T3 triangular DGGS",
   "type": "module",
   "exports": {

@@ -40,7 +40,7 @@ lc.check(-0.1276, 51.5072);
 including batch (`lons, lats`) and polyline vertices. Many web-map APIs use
 `(lat, lon)`; swapped values are often still valid coordinates, so they return
 a plausible wrong answer instead of an error. Naming the axes avoids this
-(the JavaScript object form needs a release newer than 0.1.1):
+(the JavaScript object form needs landcheck 0.1.2 or later):
 
 ```python
 lc.check(lon=24.7536, lat=59.4370)

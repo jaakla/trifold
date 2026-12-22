@@ -1,6 +1,6 @@
 {
   "name": "countrycheck",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Offline country point lookup: 323 KB global dataset, microsecond answers with confidence, built on the Trifold T3 triangular DGGS",
   "type": "module",
   "exports": {

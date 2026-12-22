@@ -51,10 +51,11 @@ The distributable packages are named **`t3grid`** (the unscoped name `trifold`
 was already taken on both registries); the Python import stays `import trifold`.
 The landcheck and countrycheck applications are published separately as
 `pip install landcheck` / `npm install landcheck` and
-`pip install countrycheck` / `npm install countrycheck`. Version 0.1.1 adds
-route APIs; Python routes use `pip install 'landcheck[batch]>=0.1.1'` or
-`pip install 'countrycheck[batch]>=0.1.1'`, which install `t3grid>=0.1.1`.
-JavaScript routes use `npm install landcheck@^0.1.1 countrycheck@^0.1.1`.
+`pip install countrycheck` / `npm install countrycheck`. Route APIs are
+available since 0.1.1; Python routes use `pip install 'landcheck[batch]>=0.1.1'` or
+`pip install 'countrycheck[batch]>=0.2.0'`, which install `t3grid>=0.1.1`.
+JavaScript routes use `npm install landcheck@^0.1.1 countrycheck@^0.2.0`.
+Release changes are listed in [CHANGELOG.md](CHANGELOG.md).
 `settlementcheck` provides the 2025 GHS-WUP
 Degree of Urbanisation classes as an offline Python/JavaScript lookup. Its
 packages are published as `pip install settlementcheck` and

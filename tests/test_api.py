@@ -78,3 +78,14 @@ def test_sample_polyline_rejects_short_or_bad_mode():
         sample_polyline([(0.0, 0.0)])
     with pytest.raises(ValueError):
         sample_polyline([(0.0, 0.0), (1.0, 0.0)], mode='nope')
+
+
+def test_version_matches_package_metadata():
+    import re
+    from pathlib import Path
+
+    import trifold
+
+    pyproject = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    declared = re.search(r'^version = "(.+)"$', pyproject.read_text(), re.M)
+    assert trifold.__version__ == declared.group(1)
