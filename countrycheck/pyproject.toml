@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "countrycheck"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline country point lookup: 323 KB global dataset, microsecond answers with confidence, built on the Trifold T3 triangular DGGS"
 readme = "README.md"
 license = "MIT"
@@ -24,7 +24,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-batch = ["numpy", "t3grid"]
+batch = ["numpy", "t3grid>=0.1.1"]
 
 [project.scripts]
 countrycheck = "countrycheck:_main"

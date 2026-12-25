@@ -102,9 +102,9 @@ H3-compatible topology, and it has no hierarchy.</p>
 hex groups. Their grouped features include <code>triangle_count</code>; exact 2:1
 rhombus cardinality applies to a complete uniform-level grid.</p>
 <h2 id="python">Python</h2>
-<p>Install the core SDK with <code>pip install .</code>. Install <code>.[land]</code> when using
-<code>LandClassifier</code>, or <code>.[build]</code> for the repository's data-generation scripts.
-Then import the facade:</p>
+<p>Install the core SDK from PyPI with <code>pip install t3grid</code>. Use
+<code>pip install 't3grid[land]'</code> when using <code>LandClassifier</code>. For the repository's
+data-generation scripts, install <code>.[build]</code> from a checkout. Then import the facade:</p>
 <pre><code class="language-python">from trifold.api import (
     cell_feature,
     cell_metrics,
@@ -124,6 +124,10 @@ children = children64(parent)
 </code></pre>
 <p><code>import trifold</code> re-exports the same API for compatibility. New application
 code may prefer <code>trifold.api</code> because it makes the dependency boundary clear.</p>
+<p>Python t3grid 0.1.1 adds <code>sample_polyline(coords, step_km=3.5, mode="uniform")</code>.
+It returns sample coordinates, cumulative great-circle distances in kilometres,
+and original segment indexes. Use <code>mode="vertex"</code> to retain only the input
+vertices. landcheck and countrycheck use this helper for their Python route APIs.</p>
 <h3 id="python-api-groups">Python API groups</h3>
 <p>Address and hierarchy:</p>
 <ul>
@@ -186,8 +190,8 @@ classifier = LandClassifier(land_geodataframe)
 cells = build_compacted(classifier, base_level=6)
 </code></pre>
 <h2 id="javascript">JavaScript</h2>
-<p>The SDK is a dependency-free ES module. The repository includes npm package
-metadata and TypeScript declarations.</p>
+<p>Install the dependency-free ES module from npm with <code>npm install t3grid</code>.
+The package includes TypeScript declarations.</p>
 <pre><code class="language-js">import {
   cellFeature,
   cellMetrics,
@@ -195,7 +199,7 @@ metadata and TypeScript declarations.</p>
   locateAddress,
   parent64,
   toCompact,
-} from "./js/trifold.js";
+} from "t3grid";
 
 const address = locateAddress(-0.1276, 51.5072, 6);
 console.assert(toCompact(address) === "TF6958");
@@ -205,7 +209,8 @@ const metrics = cellMetrics(address);
 const parent = parent64(address);
 const children = children64(parent);
 </code></pre>
-<p>In the generated GitHub Pages site, the same module is published at
+<p>For direct browser imports, serve the module from <code>js/trifold.js</code> in the
+package. In the generated GitHub Pages site, the same module is published at
 <code>./sdk/trifold.js</code>.</p>
 <h3 id="javascript-api-groups">JavaScript API groups</h3>
 <p>Address and hierarchy:</p>

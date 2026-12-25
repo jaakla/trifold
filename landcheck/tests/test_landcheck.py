@@ -174,3 +174,13 @@ def test_batch_matches_scalar(lc):
     mask = lc.is_land_batch(lons, lats)
     for (lon, lat), m in zip(pts, mask):
         assert bool(m) == lc.is_land(lon, lat)
+
+
+@pytest.mark.parametrize("missing", ["numpy", "trifold.api"])
+def test_missing_batch_extra_is_actionable(lc, monkeypatch, missing):
+    monkeypatch.setitem(sys.modules, missing, None)  # makes the import fail
+    with pytest.raises(ImportError, match=r"pip install 'landcheck\[batch\]'"):
+        lc.is_land_batch([24.7536], [59.4370])
+    if missing == "trifold.api":
+        with pytest.raises(ImportError, match=r"pip install 'landcheck\[batch\]'"):
+            lc.is_land_polyline([(24.7536, 59.4370), (24.94, 60.17)])

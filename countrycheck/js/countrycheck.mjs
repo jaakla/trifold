@@ -14,6 +14,7 @@
  *
  * Answer semantics (mirrors the Python library exactly):
  *   kind 'country' — cell wholly inside one country -> that country, confidence 1
+ *   kind 'water'   — cell wholly inside the Caspian Sea -> 'XCA', confidence 1
  *   kind 'none'    — cell absent from the dataset   -> no country,   confidence 1
  *                    (international waters)
  *   kind 'border'  — mixed cell; the bundled best call is used with its
@@ -21,11 +22,16 @@
  *
  * With the optional border refinement loaded, border cells are decided by a
  * point-in-polygon test against the exact clipped country polygons.
+ *
+ * Axis order is longitude first (WGS84 degrees, OGC:CRS84). Swapped values
+ * are often still valid coordinates and cannot be detected; pass an object,
+ * `{ lon, lat }` or `{ lng, lat }`, to make the order explicit.
  */
 
 const EPS = -1e-14;
 const LON_ROT = (7.3 * Math.PI) / 180;
 const REFINED_CONFIDENCE = 0.99; // exact source polygons; quantization ~0.1 m
+const WATER_CODES = new Set(["XCA"]); // table entries that are water bodies
 const B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford, as trifold.js
 
 // ------------------------------------------------------- fast point location
@@ -294,6 +300,16 @@ async function inflate(compressed) {
   return new Uint8Array(zlib.inflateSync(compressed));
 }
 
+/** Accept `(lon, lat)` or one `{ lon, lat }` / `{ lng, lat }` object. */
+function toLonLat(lon, lat) {
+  if (typeof lon !== "object" || lon === null) return [lon, lat];
+  const x = lon.lon ?? lon.lng, y = lon.lat;
+  if (typeof x !== "number" || typeof y !== "number") {
+    throw new TypeError("expected (lon, lat) or an object with numeric { lon, lat } or { lng, lat }");
+  }
+  return [x, y];
+}
+
 export class CountryCheck {
   /** Build from raw TFCS bytes (ArrayBuffer or Uint8Array). */
   static async fromBytes(bytes) {
@@ -509,11 +525,12 @@ export class CountryCheck {
   _fields(cid) {
     if (cid === null) return { country: null, iso2: null, name: null };
     const c = this.countries[cid];
-    return { country: c.code, iso2: c.iso2, name: c.name };
+    return { country: c.code, iso2: c.iso2 || null, name: c.name };
   }
 
-  /** Full answer: {country, iso2, name, kind, confidence, share, cell, refined}. */
+  /** Full answer for `(lon, lat)` or `{ lon, lat }`: {country, iso2, name, kind, confidence, share, cell, refined}. */
   check(lon, lat) {
+    [lon, lat] = toLonLat(lon, lat);
     if (!(lon >= -180 && lon <= 180)) throw new RangeError("longitude must be in [-180, 180]");
     if (!(lat >= -90 && lat <= 90)) throw new RangeError("latitude must be in [-90, 90]");
     const index = locateIndex(lon, lat, this.level);
@@ -532,7 +549,8 @@ export class CountryCheck {
     }
     const cell = indexToCompact(index, this.level);
     if (!this._border[run]) {
-      return { ...this._fields(this._runCid[run]), kind: "country",
+      const fields = this._fields(this._runCid[run]);
+      return { ...fields, kind: WATER_CODES.has(fields.country) ? "water" : "country",
                confidence: 1, share: 1, cell, refined: false };
     }
     const call = this._calls[this._borderBefore[run] + (index - this._starts[run])];
@@ -547,8 +565,9 @@ export class CountryCheck {
     };
   }
 
-  /** Best country code (gid_0) for one point, null = no country. */
+  /** Best country code (gid_0) for one point, null = no country. Also takes `{ lon, lat }`. */
   country(lon, lat) {
+    [lon, lat] = toLonLat(lon, lat);
     const index = locateIndex(lon, lat, this.level);
     const refined = this._refinedCid(index, lon, lat);
     if (refined !== null) return refined < 0 ? null : this.countries[refined].code;

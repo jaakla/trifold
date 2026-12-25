@@ -57,9 +57,9 @@ rhombus cardinality applies to a complete uniform-level grid.
 
 ## Python
 
-Install the core SDK with `pip install .`. Install `.[land]` when using
-`LandClassifier`, or `.[build]` for the repository's data-generation scripts.
-Then import the facade:
+Install the core SDK from PyPI with `pip install t3grid`. Use
+`pip install 't3grid[land]'` when using `LandClassifier`. For the repository's
+data-generation scripts, install `.[build]` from a checkout. Then import the facade:
 
 ```python
 from trifold.api import (
@@ -82,6 +82,11 @@ children = children64(parent)
 
 `import trifold` re-exports the same API for compatibility. New application
 code may prefer `trifold.api` because it makes the dependency boundary clear.
+
+Python t3grid 0.1.1 adds `sample_polyline(coords, step_km=3.5, mode="uniform")`.
+It returns sample coordinates, cumulative great-circle distances in kilometres,
+and original segment indexes. Use `mode="vertex"` to retain only the input
+vertices. landcheck and countrycheck use this helper for their Python route APIs.
 
 ### Python API groups
 
@@ -153,8 +158,8 @@ cells = build_compacted(classifier, base_level=6)
 
 ## JavaScript
 
-The SDK is a dependency-free ES module. The repository includes npm package
-metadata and TypeScript declarations.
+Install the dependency-free ES module from npm with `npm install t3grid`.
+The package includes TypeScript declarations.
 
 ```js
 import {
@@ -164,7 +169,7 @@ import {
   locateAddress,
   parent64,
   toCompact,
-} from "./js/trifold.js";
+} from "t3grid";
 
 const address = locateAddress(-0.1276, 51.5072, 6);
 console.assert(toCompact(address) === "TF6958");
@@ -175,7 +180,8 @@ const parent = parent64(address);
 const children = children64(parent);
 ```
 
-In the generated GitHub Pages site, the same module is published at
+For direct browser imports, serve the module from `js/trifold.js` in the
+package. In the generated GitHub Pages site, the same module is published at
 `./sdk/trifold.js`.
 
 ### JavaScript API groups

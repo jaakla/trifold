@@ -37,13 +37,18 @@
     <tr><td>13</td><td><code>rural_cluster</code></td><td>Rural cluster</td></tr><tr><td>12</td><td><code>low_density_rural</code></td><td>Low-density rural</td></tr>
     <tr><td>11</td><td><code>very_low_density_rural</code></td><td>Very-low-density rural</td></tr><tr><td>10</td><td><code>water</code></td><td>Water grid cell</td></tr>
   </tbody></table>
-  <div class="docs-grid"><div><h2>Python</h2><p>From a checkout of this repository:</p><pre><code>pip install ./settlementcheck
+  <p><strong>Package status:</strong> Version 0.1.0 is available on
+  <a href="https://pypi.org/project/settlementcheck/">PyPI</a> and
+  <a href="https://www.npmjs.com/package/settlementcheck">npm</a>.
+  The core dataset is bundled; optional boundary details must be downloaded separately.
+  See the <a href="https://github.com/jaakla/trifold/tree/main/settlementcheck#publication-status">publication status and release steps</a>.</p>
+  <div class="docs-grid"><div><h2>Python</h2><p>Install from PyPI:</p><pre><code>pip install settlementcheck
 
 from settlementcheck import SettlementCheck
 sc = SettlementCheck()
 r = sc.classify(24.7536, 59.4370)
 print(r.settlement_class)
-# sc.check(...) lazily reads optional local details.</code></pre></div><div><h2>JavaScript</h2><p>From a checkout of this repository:</p><pre><code>npm install ./settlementcheck
+# sc.check(...) lazily reads optional local details.</code></pre></div><div><h2>JavaScript</h2><p>Install from npm:</p><pre><code>npm install settlementcheck
 
 import { SettlementCheck } from "settlementcheck";
 const sc = await SettlementCheck.fromFile();

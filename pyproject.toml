@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "t3grid"
-version = "0.1.0"
+version = "0.1.1"
 description = "Trifold T3: hierarchical triangular DGGS on the icosahedron with exact aperture-4 nesting and compact base32 addressing"
 readme = "README.md"
 license = "MIT"

@@ -49,12 +49,23 @@ Core grid behavior is exposed through two standalone SDKs:
 
 The distributable packages are named **`t3grid`** (the unscoped name `trifold`
 was already taken on both registries); the Python import stays `import trifold`.
-The landcheck, countrycheck and settlementcheck applications ship separately as
+The landcheck and countrycheck applications are published separately as
 `pip install landcheck` / `npm install landcheck` and
-`pip install countrycheck` / `npm install countrycheck`, with
-`settlementcheck` providing the 2025 GHS-WUP Degree of Urbanisation classes
-as an offline Python/JavaScript lookup. Try its
+`pip install countrycheck` / `npm install countrycheck`. Route APIs are
+available since 0.1.1; Python routes use `pip install 'landcheck[batch]>=0.1.1'` or
+`pip install 'countrycheck[batch]>=0.2.0'`, which install `t3grid>=0.1.1`.
+JavaScript routes use `npm install landcheck@^0.1.1 countrycheck@^0.2.0`.
+Release changes are listed in [CHANGELOG.md](CHANGELOG.md).
+`settlementcheck` provides the 2025 GHS-WUP
+Degree of Urbanisation classes as an offline Python/JavaScript lookup. Its
+packages are published as `pip install settlementcheck` and
+`npm install settlementcheck`. See its
+[publication status](settlementcheck/README.md#publication-status) and try its
 [interactive classified-layer preview](https://jaakla.github.io/trifold/settlementcheck.html).
+
+The Python t3grid 0.1.1 package supplies `sample_polyline`. JavaScript route
+sampling is bundled in landcheck and countrycheck; it does not need a new
+npm t3grid release.
 
 The SDKs cover address codecs, hierarchy operations, point location, bbox
 and polygon cell covers, cell geometry, metrics, and GeoJSON. Python land
@@ -121,7 +132,7 @@ tg.to_compact(tg.parent64(addr))   # 'TF595'
 # ['TF7958', 'TF795A', 'TF795C', 'TF795E']
 ```
 
-Same answers from the command line (`pip install -e .`):
+Same answers from the command line (`pip install t3grid`):
 
 ```console
 $ trifold locate -0.1276 51.5072 6

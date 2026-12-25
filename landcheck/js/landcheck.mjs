@@ -20,6 +20,10 @@
  * With optional OSM refinement loaded, cells crossed by either source's
  * coastline are decided by a clipped OSM polygon before the Natural Earth
  * base classification is accepted.
+ *
+ * Axis order is longitude first (WGS84 degrees, OGC:CRS84). Swapped values
+ * are often still valid coordinates and cannot be detected; pass an object,
+ * `{ lon, lat }` or `{ lng, lat }`, to make the order explicit.
  */
 
 const EPS = -1e-14;
@@ -302,6 +306,16 @@ async function inflate(compressed) {
   return new Uint8Array(zlib.inflateSync(compressed));
 }
 
+/** Accept `(lon, lat)` or one `{ lon, lat }` / `{ lng, lat }` object. */
+function toLonLat(lon, lat) {
+  if (typeof lon !== "object" || lon === null) return [lon, lat];
+  const x = lon.lon ?? lon.lng, y = lon.lat;
+  if (typeof x !== "number" || typeof y !== "number") {
+    throw new TypeError("expected (lon, lat) or an object with numeric { lon, lat } or { lng, lat }");
+  }
+  return [x, y];
+}
+
 export class LandCheck {
   /** Build from raw TFLS bytes (ArrayBuffer or Uint8Array). */
   static async fromBytes(bytes) {
@@ -483,8 +497,9 @@ export class LandCheck {
     return (q + 0.5) / 16;
   }
 
-  /** Full answer: {land, kind, confidence, landFraction, cell}. */
+  /** Full answer for `(lon, lat)` or `{ lon, lat }`: {land, kind, confidence, landFraction, cell}. */
   check(lon, lat) {
+    [lon, lat] = toLonLat(lon, lat);
     if (!(lon >= -180 && lon <= 180)) throw new RangeError("longitude must be in [-180, 180]");
     if (!(lat >= -90 && lat <= 90)) throw new RangeError("latitude must be in [-90, 90]");
     const index = locateIndex(lon, lat, this.level);
@@ -517,8 +532,9 @@ export class LandCheck {
     };
   }
 
-  /** Best land/sea bool for one point. */
+  /** Best land/sea bool for one point. Also takes `{ lon, lat }`. */
   isLand(lon, lat) {
+    [lon, lat] = toLonLat(lon, lat);
     const index = locateIndex(lon, lat, this.level);
     const refined = this._refinedLand(index, lon, lat);
     if (refined !== null) return refined;

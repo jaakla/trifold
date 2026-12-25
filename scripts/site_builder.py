@@ -147,8 +147,9 @@ Population counts, settlement names and administrative layers are not included.<
 <tr><td>details_loaded</td><td>false</td><td>true</td></tr></tbody></table>
 <p>JavaScript uses camelCase. Unknown details never imply a homogeneous cell.
 Use <code>classify</code> for offline classes, <code>checkAsync</code> for lazy details in JavaScript,
-and <code>check</code> for optional local details in Python. Install the core from this repository
-with <code>pip install ./settlementcheck</code> or <code>npm install ./settlementcheck</code>.
+and <code>check</code> for optional local details in Python. Install Python from PyPI
+with <code>pip install settlementcheck</code> or JavaScript from npm with
+<code>npm install settlementcheck</code>.
 See the <a href="https://github.com/jaakla/trifold/tree/main/settlementcheck">loading API and optional details setup</a>.</p>''', 'html.parser'))
         python_heading = next(n for n in docs.find_all('h2') if n.get_text() == 'Python')
         python_heading['id'] = 'quickstart'
